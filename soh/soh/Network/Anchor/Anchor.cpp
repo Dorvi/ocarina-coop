@@ -1,6 +1,7 @@
 #include <nlohmann/json.hpp>
 
 #include "Anchor.h"
+#include "soh/Modding/ModLoader.h"
 #include "soh/Enhancements/nametag.h"
 #include "soh/ObjectExtension/ObjectExtension.h"
 
@@ -26,6 +27,8 @@ void Anchor::Enable() {
 void Anchor::Disable() {
     Network::Disable();
 
+    // Back to the player's own settings (not in OnDisconnected: that runs on the network thread).
+    ModLoader_ApplyRoomMods(nlohmann::json::array());
     clients.clear();
     RefreshClientActors();
 }

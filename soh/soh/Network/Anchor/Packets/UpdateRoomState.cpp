@@ -1,6 +1,7 @@
 #include <nlohmann/json.hpp>
 
 #include "soh/Network/Anchor/Anchor.h"
+#include "soh/Modding/ModLoader.h"
 
 extern "C" {
 extern PlayState* gPlayState;
@@ -24,6 +25,7 @@ nlohmann::json Anchor::PrepRoomState() {
         payload["sharedBosses"] = 0;
         payload["bossHealthBonus"] = 0;
         payload["sharedEnemies"] = 0;
+        payload["mods"] = nlohmann::json::array();
     } else {
         payload["pvpMode"] = CVarGetInteger(CVAR_REMOTE_ANCHOR("RoomSettings.PvpMode"), 1);
         payload["showLocationsMode"] = CVarGetInteger(CVAR_REMOTE_ANCHOR("RoomSettings.ShowLocationsMode"), 1);
@@ -32,6 +34,7 @@ nlohmann::json Anchor::PrepRoomState() {
         payload["sharedBosses"] = CVarGetInteger(CVAR_REMOTE_ANCHOR("RoomSettings.SharedBosses"), 1);
         payload["bossHealthBonus"] = CVarGetInteger(CVAR_REMOTE_ANCHOR("RoomSettings.BossHealthBonus"), 100);
         payload["sharedEnemies"] = CVarGetInteger(CVAR_REMOTE_ANCHOR("RoomSettings.SharedEnemies"), 1);
+        payload["mods"] = ModLoader_GetLocalMods();
     }
 
     return payload;
@@ -59,4 +62,6 @@ void Anchor::HandlePacket_UpdateRoomState(nlohmann::json payload) {
     roomState.sharedBosses = payload["state"].value("sharedBosses", (u8)0);
     roomState.bossHealthBonus = payload["state"].value("bossHealthBonus", (u16)0);
     roomState.sharedEnemies = payload["state"].value("sharedEnemies", (u8)0);
+    // The host's data mods (see ModLoader.h); hosts without them send none.
+    ModLoader_ApplyRoomMods(payload["state"].value("mods", nlohmann::json::array()));
 }

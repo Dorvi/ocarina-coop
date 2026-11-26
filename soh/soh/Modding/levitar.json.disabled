@@ -1,0 +1,6 @@
+{
+    "name": "Levitar con A",
+    "cvars": {
+        "gMods.LevitateOnA": 1
+    }
+}
